@@ -132,7 +132,7 @@ function App() {
             </CardHeader>
             <CardContent>
               {markdown ? (
-                <article className="prose prose-stone max-w-none dark:prose-invert prose-headings:font-heading prose-a:text-primary prose-code:rounded prose-code:bg-muted prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.9em] prose-code:font-normal prose-code:before:content-none prose-code:after:content-none prose-pre:overflow-x-auto prose-pre:rounded-lg prose-pre:border prose-pre:border-border prose-pre:bg-muted prose-pre:text-foreground">
+                <article className="prose prose-stone max-w-none dark:prose-invert prose-headings:font-heading prose-a:text-link prose-code:rounded prose-code:bg-muted prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.9em] prose-code:font-normal prose-code:before:content-none prose-code:after:content-none prose-pre:overflow-x-auto prose-pre:rounded-lg prose-pre:border prose-pre:border-border prose-pre:bg-muted prose-pre:text-foreground">
                   <ReactMarkdown>{markdown}</ReactMarkdown>
                 </article>
               ) : (
