@@ -177,6 +177,24 @@ describe('markdown viewer', () => {
     expect(within(table).getByText('1')).toBeInTheDocument()
   })
 
+  it('adds syntax highlighting to fenced code blocks', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<App />)
+
+    await user.upload(
+      screen.getByLabelText(/markdown file/i),
+      makeMarkdownFile('```js\nconst answer = 42\n```\n'),
+    )
+
+    await waitFor(() => {
+      expect(container.querySelector('pre code')).toHaveClass('hljs')
+    })
+
+    const code = container.querySelector('pre code')
+    expect(code.querySelector('.hljs-keyword')).toHaveTextContent('const')
+    expect(code.querySelector('.hljs-number')).toHaveTextContent('42')
+  })
+
   it('opens the table of contents as a modal on mobile and closes it on navigation', async () => {
     const user = userEvent.setup()
     render(<App />)

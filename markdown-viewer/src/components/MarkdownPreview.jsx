@@ -1,4 +1,5 @@
 import ReactMarkdown from 'react-markdown'
+import rehypeHighlight from 'rehype-highlight'
 import rehypeSlug from 'rehype-slug'
 import remarkGfm from 'remark-gfm'
 import { Badge } from '@/components/ui/badge'
@@ -12,7 +13,10 @@ import {
 } from '@/components/ui/card'
 
 const remarkPlugins = [remarkGfm]
-const rehypePlugins = [rehypeSlug]
+const rehypePlugins = [
+  rehypeSlug,
+  [rehypeHighlight, { plainText: ['txt', 'text', 'plaintext'] }],
+]
 
 function MarkdownPreview({ fileName, markdown }) {
   return (
