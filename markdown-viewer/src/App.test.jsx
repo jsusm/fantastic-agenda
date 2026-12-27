@@ -140,6 +140,43 @@ describe('markdown viewer', () => {
     ).toHaveAttribute('id', 'deep-dive')
   })
 
+  it('renders GitHub Flavored Markdown features', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    const content = [
+      '## GFM',
+      '',
+      '~~struck text~~',
+      '',
+      '- [x] Done task',
+      '- [ ] Pending task',
+      '',
+      '| Name | Value |',
+      '| --- | --- |',
+      '| Alpha | 1 |',
+      '',
+    ].join('\n')
+
+    await user.upload(
+      screen.getByLabelText(/markdown file/i),
+      makeMarkdownFile(content),
+    )
+
+    await screen.findByRole('heading', { level: 2, name: 'GFM' })
+
+    expect(screen.getByText('struck text').tagName).toBe('DEL')
+
+    const checkboxes = screen.getAllByRole('checkbox')
+    expect(checkboxes).toHaveLength(2)
+    expect(checkboxes[0]).toBeChecked()
+    expect(checkboxes[1]).not.toBeChecked()
+
+    const table = screen.getByRole('table')
+    expect(within(table).getByText('Alpha')).toBeInTheDocument()
+    expect(within(table).getByText('1')).toBeInTheDocument()
+  })
+
   it('opens the table of contents as a modal on mobile and closes it on navigation', async () => {
     const user = userEvent.setup()
     render(<App />)
