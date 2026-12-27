@@ -1,7 +1,15 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App'
+
+function makeMarkdownFile(content, name = 'notes.md') {
+  return new File(
+    [new Blob([content], { type: 'text/markdown' })],
+    name,
+    { type: 'text/markdown' },
+  )
+}
 
 describe('markdown viewer', () => {
   it('allows selecting a markdown file and renders its content', async () => {
@@ -46,7 +54,8 @@ describe('markdown viewer', () => {
     const link = screen.getByRole('link', { name: 'link' })
     expect(link).toHaveAttribute('href', 'https://example.com')
 
-    expect(screen.getAllByRole('listitem')).toHaveLength(2)
+    const article = screen.getByRole('article')
+    expect(within(article).getAllByRole('listitem')).toHaveLength(2)
     expect(screen.getByText('notes.md')).toBeInTheDocument()
     expect(screen.getByText('Markdown')).toBeInTheDocument()
     expect(
@@ -84,5 +93,86 @@ describe('markdown viewer', () => {
     expect(
       screen.getByRole('button', { name: /switch to light mode/i }),
     ).toBeInTheDocument()
+  })
+
+  it('builds a table of contents with links to rendered headings', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    const content = [
+      '# Introduction',
+      '',
+      '## Details',
+      '',
+      '### Deep Dive',
+      '',
+      '## Details',
+      '',
+    ].join('\n')
+
+    await user.upload(
+      screen.getByLabelText(/markdown file/i),
+      makeMarkdownFile(content),
+    )
+
+    await screen.findByRole('heading', { level: 1, name: 'Introduction' })
+
+    const toc = screen.getByRole('navigation', { name: /table of contents/i })
+    expect(
+      within(toc).getByRole('link', { name: 'Introduction' }),
+    ).toHaveAttribute('href', '#introduction')
+    expect(within(toc).getByRole('link', { name: 'Deep Dive' })).toHaveAttribute(
+      'href',
+      '#deep-dive',
+    )
+
+    const detailLinks = within(toc).getAllByRole('link', { name: 'Details' })
+    expect(detailLinks.map((link) => link.getAttribute('href'))).toEqual([
+      '#details',
+      '#details-1',
+    ])
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Introduction' }),
+    ).toHaveAttribute('id', 'introduction')
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'Deep Dive' }),
+    ).toHaveAttribute('id', 'deep-dive')
+  })
+
+  it('opens the table of contents as a modal on mobile and closes it on navigation', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.upload(
+      screen.getByLabelText(/markdown file/i),
+      makeMarkdownFile('# Introduction\n\n## Details\n'),
+    )
+
+    await screen.findByRole('heading', { level: 1, name: 'Introduction' })
+
+    await user.click(
+      screen.getByRole('button', { name: /open table of contents/i }),
+    )
+
+    const dialog = await screen.findByRole('dialog')
+    expect(
+      within(dialog).getByRole('heading', { name: 'Table of contents' }),
+    ).toBeInTheDocument()
+
+    const target = document.getElementById('details')
+    const scrollIntoView = vi.fn()
+    target.scrollIntoView = scrollIntoView
+
+    await user.click(within(dialog).getByRole('link', { name: 'Details' }))
+
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('dialog'),
+      ).not.toBeInTheDocument()
+    })
+    await waitFor(() => {
+      expect(scrollIntoView).toHaveBeenCalled()
+    })
   })
 })
