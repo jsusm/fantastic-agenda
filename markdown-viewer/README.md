@@ -1,6 +1,6 @@
 # Markdown Viewer
 
-A simple Vite + React app that lets you pick a Markdown file (`.md` / `.markdown`) from a file input and renders it in the browser.
+A simple Vite + React app styled with Tailwind CSS that lets you pick a Markdown file (`.md` / `.markdown`) from a file input and renders it in the browser.
 
 ## Getting started
 
