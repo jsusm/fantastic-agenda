@@ -16,4 +16,6 @@ Then open the URL printed by Vite (usually http://localhost:5173).
 - `npm run dev` – start the development server
 - `npm run build` – build for production
 - `npm run preview` – preview the production build
+- `npm test` – run the Vitest test suite
+- `npm run test:watch` – run tests in watch mode
 - `npm run lint` – run oxlint
