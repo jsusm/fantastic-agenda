@@ -1,10 +1,35 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
+import { CircleAlertIcon, FileTextIcon, UploadIcon } from 'lucide-react'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty'
 
 function App() {
+  const inputRef = useRef(null)
   const [fileName, setFileName] = useState('')
   const [markdown, setMarkdown] = useState('')
   const [error, setError] = useState('')
+
+  function openFilePicker() {
+    inputRef.current?.click()
+  }
 
   async function handleFileChange(event) {
     const file = event.target.files?.[0]
@@ -17,56 +42,86 @@ function App() {
       const content = await file.text()
       setMarkdown(content)
     } catch {
+      setFileName('')
       setMarkdown('')
       setError('Could not read that file. Please try another markdown file.')
+    } finally {
+      event.target.value = ''
     }
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-slate-700 dark:bg-slate-950 dark:text-slate-300">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
-        <h1 className="m-0 text-xl font-bold text-slate-900 dark:text-slate-50">
-          Markdown Viewer
-        </h1>
-        <label className="inline-flex cursor-pointer items-center rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-violet-600 dark:bg-violet-500 dark:focus-within:outline-violet-400">
-          <span>Choose markdown file</span>
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <header className="border-b bg-card">
+        <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+          <div className="flex items-center gap-2">
+            <FileTextIcon className="size-5 text-muted-foreground" />
+            <h1 className="font-heading text-lg font-semibold tracking-tight">
+              Markdown Viewer
+            </h1>
+          </div>
+          <Button size="lg" onClick={openFilePicker}>
+            <UploadIcon data-icon="inline-start" />
+            Choose markdown file
+          </Button>
           <input
+            ref={inputRef}
             type="file"
             accept=".md,.markdown,text/markdown"
             onChange={handleFileChange}
             className="sr-only"
+            aria-label="Markdown file"
           />
-        </label>
+        </div>
       </header>
 
-      {fileName && (
-        <p className="border-b border-slate-200 px-6 py-2 text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">
-          Showing: {fileName}
-        </p>
-      )}
-      {error && (
-        <p className="mx-6 mt-4 rounded-lg bg-red-50 px-4 py-3 text-red-800 dark:bg-red-950 dark:text-red-200">
-          {error}
-        </p>
-      )}
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-6 py-6">
+        {error && (
+          <Alert variant="destructive">
+            <CircleAlertIcon />
+            <AlertTitle>Could not read file</AlertTitle>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
 
-      <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-6">
-        {markdown ? (
-          <article className="prose prose-slate max-w-none dark:prose-invert prose-a:text-violet-600 dark:prose-a:text-violet-400 prose-code:rounded prose-code:bg-slate-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.9em] prose-code:font-normal prose-code:before:content-none prose-code:after:content-none dark:prose-code:bg-slate-800 prose-pre:overflow-x-auto prose-pre:rounded-lg prose-pre:bg-slate-100 prose-pre:text-slate-800 dark:prose-pre:bg-slate-800 dark:prose-pre:text-slate-200">
-            <ReactMarkdown>{markdown}</ReactMarkdown>
-          </article>
+        {fileName ? (
+          <Card>
+            <CardHeader className="border-b">
+              <CardTitle className="truncate">{fileName}</CardTitle>
+              <CardDescription>Markdown preview</CardDescription>
+              <CardAction>
+                <Badge variant="secondary">Markdown</Badge>
+              </CardAction>
+            </CardHeader>
+            <CardContent>
+              {markdown ? (
+                <article className="prose prose-stone max-w-none dark:prose-invert prose-headings:font-heading prose-a:text-primary prose-code:rounded prose-code:bg-muted prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.9em] prose-code:font-normal prose-code:before:content-none prose-code:after:content-none prose-pre:overflow-x-auto prose-pre:rounded-lg prose-pre:border prose-pre:border-border prose-pre:bg-muted prose-pre:text-foreground">
+                  <ReactMarkdown>{markdown}</ReactMarkdown>
+                </article>
+              ) : (
+                <p className="text-muted-foreground">This file is empty.</p>
+              )}
+            </CardContent>
+          </Card>
         ) : (
-          <p className="mt-12 text-center text-slate-500 dark:text-slate-400">
-            Select a{' '}
-            <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-slate-800">
-              .md
-            </code>{' '}
-            or{' '}
-            <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-slate-800">
-              .markdown
-            </code>{' '}
-            file to preview it here.
-          </p>
+          <Empty className="flex-1 border">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <FileTextIcon />
+              </EmptyMedia>
+              <EmptyTitle>No markdown file loaded</EmptyTitle>
+              <EmptyDescription>
+                Choose a <code>.md</code> or <code>.markdown</code> file to
+                preview it here.
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button variant="outline" onClick={openFilePicker}>
+                <UploadIcon data-icon="inline-start" />
+                Choose markdown file
+              </Button>
+            </EmptyContent>
+          </Empty>
         )}
       </main>
     </div>
