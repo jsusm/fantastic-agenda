@@ -1,0 +1,19 @@
+# Markdown Viewer
+
+A simple Vite + React app that lets you pick a Markdown file (`.md` / `.markdown`) from a file input and renders it in the browser.
+
+## Getting started
+
+```bash
+npm install
+npm run dev
+```
+
+Then open the URL printed by Vite (usually http://localhost:5173).
+
+## Scripts
+
+- `npm run dev` – start the development server
+- `npm run build` – build for production
+- `npm run preview` – preview the production build
+- `npm run lint` – run oxlint
