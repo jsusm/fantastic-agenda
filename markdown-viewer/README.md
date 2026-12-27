@@ -1,6 +1,6 @@
 # Markdown Viewer
 
-A simple Vite + React app built with Tailwind CSS and [shadcn/ui](https://ui.shadcn.com) components that lets you pick a Markdown file (`.md` / `.markdown`, including GitHub Flavored Markdown) from a file input and renders it in the browser. It includes syntax highlighting for fenced code blocks, a light/dark mode toggle that remembers your choice in `localStorage`, and a table of contents that stays fixed beside the document on desktop and opens in a modal on mobile.
+A simple Vite + React app built with Tailwind CSS and [shadcn/ui](https://ui.shadcn.com) components that lets you pick a Markdown file (`.md` / `.markdown`, including GitHub Flavored Markdown) from a file input and renders it in the browser. It supports selecting a file or dragging and dropping one onto the page, syntax highlighting for fenced code blocks, a light/dark mode toggle that remembers your choice in `localStorage`, and a table of contents that stays fixed beside the document on desktop and opens in a modal on mobile.
 
 ## Getting started
 

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CircleAlertIcon } from 'lucide-react'
+import { CircleAlertIcon, UploadIcon } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import {
   Card,
@@ -16,11 +16,13 @@ import { applyTheme, getInitialTheme, saveTheme } from '@/lib/theme'
 
 function App() {
   const inputRef = useRef(null)
+  const dragDepthRef = useRef(0)
   const [fileName, setFileName] = useState('')
   const [markdown, setMarkdown] = useState('')
   const [error, setError] = useState('')
   const [theme, setTheme] = useState(getInitialTheme)
   const [tocOpen, setTocOpen] = useState(false)
+  const [isDragging, setIsDragging] = useState(false)
   const headings = useMemo(() => extractHeadings(markdown), [markdown])
 
   useEffect(() => {
@@ -48,10 +50,7 @@ function App() {
     }, 0)
   }
 
-  async function handleFileChange(event) {
-    const file = event.target.files?.[0]
-    if (!file) return
-
+  async function loadFile(file) {
     setError('')
     setFileName(file.name)
 
@@ -62,13 +61,66 @@ function App() {
       setFileName('')
       setMarkdown('')
       setError('Could not read that file. Please try another markdown file.')
-    } finally {
-      event.target.value = ''
+    }
+  }
+
+  async function handleFileChange(event) {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    event.target.value = ''
+    await loadFile(file)
+  }
+
+  function hasDraggedFiles(event) {
+    return Array.from(event.dataTransfer?.types ?? []).includes('Files')
+  }
+
+  function handleDragEnter(event) {
+    if (!hasDraggedFiles(event)) return
+
+    event.preventDefault()
+    dragDepthRef.current += 1
+    setIsDragging(true)
+  }
+
+  function handleDragOver(event) {
+    if (!hasDraggedFiles(event)) return
+
+    event.preventDefault()
+    event.dataTransfer.dropEffect = 'copy'
+  }
+
+  function handleDragLeave() {
+    if (dragDepthRef.current === 0) return
+
+    dragDepthRef.current -= 1
+    if (dragDepthRef.current === 0) {
+      setIsDragging(false)
+    }
+  }
+
+  async function handleDrop(event) {
+    if (!hasDraggedFiles(event)) return
+
+    event.preventDefault()
+    dragDepthRef.current = 0
+    setIsDragging(false)
+
+    const file = event.dataTransfer.files?.[0]
+    if (file) {
+      await loadFile(file)
     }
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
+    <div
+      className="flex min-h-screen flex-col bg-background text-foreground"
+      onDragEnter={handleDragEnter}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
       <ViewerHeader
         headings={headings}
         tocOpen={tocOpen}
@@ -111,6 +163,26 @@ function App() {
           )}
         </main>
       </div>
+
+      {isDragging && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-6 backdrop-blur-sm"
+        >
+          <Card className="border-2 border-dashed border-primary px-8 py-10 shadow-lg">
+            <CardContent className="flex flex-col items-center gap-3 text-center">
+              <UploadIcon className="size-10 text-muted-foreground" />
+              <p className="font-heading text-base font-semibold">
+                Drop your markdown file to display it
+              </p>
+              <p className="text-xs/relaxed text-muted-foreground">
+                Release the file anywhere on this page.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </div>
   )
 }

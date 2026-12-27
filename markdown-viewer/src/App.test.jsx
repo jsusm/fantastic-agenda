@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App'
@@ -193,6 +193,46 @@ describe('markdown viewer', () => {
     const code = container.querySelector('pre code')
     expect(code.querySelector('.hljs-keyword')).toHaveTextContent('const')
     expect(code.querySelector('.hljs-number')).toHaveTextContent('42')
+  })
+
+  it('shows a drop overlay and loads a file while reading another one', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<App />)
+
+    await user.upload(
+      screen.getByLabelText(/markdown file/i),
+      makeMarkdownFile('# Initial File\n', 'initial.md'),
+    )
+    await screen.findByRole('heading', { level: 1, name: 'Initial File' })
+
+    const droppedFile = makeMarkdownFile(
+      '# Dropped File\n\nDropped content.',
+      'dropped.md',
+    )
+    const dataTransfer = {
+      files: [droppedFile],
+      types: ['Files'],
+      dropEffect: '',
+    }
+    const target = container.firstChild
+
+    fireEvent.dragEnter(target, { dataTransfer })
+    fireEvent.dragOver(target, { dataTransfer })
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      /drop your markdown file to display it/i,
+    )
+
+    fireEvent.drop(target, { dataTransfer })
+
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Dropped File' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('dropped.md')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { level: 1, name: 'Initial File' }),
+    ).not.toBeInTheDocument()
   })
 
   it('opens the table of contents as a modal on mobile and closes it on navigation', async () => {
