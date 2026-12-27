@@ -7,11 +7,31 @@
     <title>Markdown Viewer</title>
     <script>
       (() => {
+        const storageKey = 'markdown-viewer-theme'
+        let stored = null
+        try {
+          stored = localStorage.getItem(storageKey)
+        } catch {
+          // Ignore storage failures
+        }
+
         const media = window.matchMedia('(prefers-color-scheme: dark)')
-        const apply = () =>
-          document.documentElement.classList.toggle('dark', media.matches)
+        const resolve = () =>
+          stored === 'dark' || stored === 'light'
+            ? stored
+            : media.matches
+              ? 'dark'
+              : 'light'
+        const apply = () => {
+          const theme = resolve()
+          document.documentElement.classList.toggle('dark', theme === 'dark')
+          document.documentElement.style.colorScheme = theme
+        }
+
         apply()
-        media.addEventListener('change', apply)
+        media.addEventListener('change', () => {
+          if (stored !== 'dark' && stored !== 'light') apply()
+        })
       })()
     </script>
   </head>

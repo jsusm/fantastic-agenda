@@ -1,6 +1,12 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
-import { CircleAlertIcon, FileTextIcon, UploadIcon } from 'lucide-react'
+import {
+  CircleAlertIcon,
+  FileTextIcon,
+  MoonIcon,
+  SunIcon,
+  UploadIcon,
+} from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -20,12 +26,24 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty'
+import { applyTheme, getInitialTheme, saveTheme } from '@/lib/theme'
 
 function App() {
   const inputRef = useRef(null)
   const [fileName, setFileName] = useState('')
   const [markdown, setMarkdown] = useState('')
   const [error, setError] = useState('')
+  const [theme, setTheme] = useState(getInitialTheme)
+
+  useEffect(() => {
+    applyTheme(theme)
+  }, [theme])
+
+  function toggleTheme() {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark'
+    saveTheme(nextTheme)
+    setTheme(nextTheme)
+  }
 
   function openFilePicker() {
     inputRef.current?.click()
@@ -60,10 +78,29 @@ function App() {
               Markdown Viewer
             </h1>
           </div>
-          <Button size="lg" onClick={openFilePicker}>
-            <UploadIcon data-icon="inline-start" />
-            Choose markdown file
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button size="lg" onClick={openFilePicker}>
+              <UploadIcon data-icon="inline-start" />
+              Choose markdown file
+            </Button>
+            <Button
+              variant="outline"
+              size="icon-lg"
+              onClick={toggleTheme}
+              aria-label={
+                theme === 'dark'
+                  ? 'Switch to light mode'
+                  : 'Switch to dark mode'
+              }
+              title={
+                theme === 'dark'
+                  ? 'Switch to light mode'
+                  : 'Switch to dark mode'
+              }
+            >
+              {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+            </Button>
+          </div>
           <input
             ref={inputRef}
             type="file"

@@ -53,4 +53,36 @@ describe('markdown viewer', () => {
       screen.queryByText(/no markdown file loaded/i),
     ).not.toBeInTheDocument()
   })
+
+  it('toggles between light and dark mode and persists the choice', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    expect(document.documentElement).not.toHaveClass('dark')
+
+    await user.click(
+      screen.getByRole('button', { name: /switch to dark mode/i }),
+    )
+
+    expect(document.documentElement).toHaveClass('dark')
+    expect(localStorage.getItem('markdown-viewer-theme')).toBe('dark')
+
+    await user.click(
+      screen.getByRole('button', { name: /switch to light mode/i }),
+    )
+
+    expect(document.documentElement).not.toHaveClass('dark')
+    expect(localStorage.getItem('markdown-viewer-theme')).toBe('light')
+  })
+
+  it('restores the saved theme preference from localStorage', () => {
+    localStorage.setItem('markdown-viewer-theme', 'dark')
+
+    render(<App />)
+
+    expect(document.documentElement).toHaveClass('dark')
+    expect(
+      screen.getByRole('button', { name: /switch to light mode/i }),
+    ).toBeInTheDocument()
+  })
 })
